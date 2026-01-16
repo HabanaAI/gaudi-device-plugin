@@ -51,7 +51,7 @@ spec:
     spec:
       priorityClassName: "system-node-critical"
       containers:
-      - image: vault.habana.ai/docker-k8s-device-plugin/docker-k8s-device-plugin:latest
+      - image: docker.io/intel/gaudi-device-plugin:1.23.0-695
         name: habanalabs-device-plugin-ctr
         securityContext:
            privileged: true

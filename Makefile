@@ -28,6 +28,7 @@ IMAGE_TAG ?= $(VERSION)-$(MINOR_VERSION)
 # option to ovveride by user request(e.g: CD)
 IMAGE ?= $(IMAGE_NAME):$(IMAGE_TAG)
 BASE_IMAGE ?= ${REGISTRY}/gaudi-docker/${VERSION}/${DIST}/habanalabs/pytorch-installer-2.2.0:${VERSION}-${MINOR_VERSION}
+UPDATE_TYPE ?= "patch"
 
 .PHONY: build push build/bin test
 
@@ -60,7 +61,18 @@ push:
 # upgrade
 .PHONY: update
 update:
-	go get -u ./...
+	@if [ "$(UPDATE_TYPE)" = "patch" ]; then \
+		GO_MINOR=$$(awk '/^go / {split($$2, v, "."); print v[1] "." v[2]; exit}' go.mod) && \
+		go get go@$$GO_MINOR && \
+		go get toolchain@go$$GO_MINOR; \
+	else \
+		go get go@latest && \
+		go get toolchain@latest; \
+	fi
+	go get -u ./... && \
+	GO_VERSION=$$(awk '/^go / {print $$2; exit}' go.mod) && \
+		sed -i "s/FROM golang:.* AS golang/FROM golang:$$GO_VERSION AS golang/g" Dockerfile && \
+		sed -i "s/GOLANG_VERSION ?= .*/GOLANG_VERSION ?= $$GO_VERSION/g" versions.mk
 
 .PHONY: tidy
 tidy: ## Run go mod tidy.
@@ -74,5 +86,6 @@ fmt: ## Run go fmt against code.
 vet: ## Run go vet against code.
 	go vet ./...
 
+## Remember to 'export GOTOOLCHAIN=auto' before running this target to use the latest Go toolchain.
 .PHONY: upgrade
 upgrade: update tidy fmt vet

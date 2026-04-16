@@ -1,2 +1,4 @@
 # Application needs root privileges 
 AVD-DS-0002
+# We are running apt full-upgrade after apt update
+AVD-DS-0017

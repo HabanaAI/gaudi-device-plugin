@@ -16,6 +16,23 @@
 ARG BASE_IMAGE=""
 FROM ${BASE_IMAGE} AS base_image
 FROM ubuntu:24.04 as ubuntu
+FROM golang:1.25.8 AS golang
+
+FROM golang AS workspace
+ARG HTTP_PROXY=""
+ARG HTTPS_PROXY=""
+ARG NO_PROXY=""
+ENV http_proxy=${HTTP_PROXY}
+ENV https_proxy=${HTTPS_PROXY}
+ENV no_proxy=${NO_PROXY}
+ENV HTTP_PROXY=${HTTP_PROXY}
+ENV HTTPS_PROXY=${HTTPS_PROXY}
+ENV NO_PROXY=${NO_PROXY}
+ARG REMOTE_USER=user-name-goes-here
+ARG REMOTE_UID=1000
+ARG REMOTE_GID=$REMOTE_UID
+RUN getent group ${REMOTE_GID} > /dev/null 2>&1 || groupadd --gid ${REMOTE_GID} ${REMOTE_USER}
+RUN useradd --uid $REMOTE_UID --gid $REMOTE_GID -m $REMOTE_USER
 
 FROM base_image AS builder
 RUN apt-get update && \
@@ -23,7 +40,7 @@ RUN apt-get update && \
     && \
     rm -rf /var/lib/apt/lists/*
 
-ARG GOLANG_VERSION=1.25.5
+ARG GOLANG_VERSION=1.24.6
 RUN set -eux; \
     \
     arch="$(uname -m)"; \
@@ -74,9 +91,9 @@ FROM ubuntu as production
 ARG BUILD_DATE=""
 ARG VERSION=""
 # Checking if this dependency is still required
-#RUN apt update && apt install -y --no-install-recommends \
-#	pciutils && \
-#	rm -rf /var/lib/apt/lists/*
+RUN apt update \
+    && apt full-upgrade -y \
+	&& rm -rf /var/lib/apt/lists/*
 
 COPY . /usr/local/go/src/gaudi-device-plugin
 COPY --from=builder /usr/lib/habanalabs /usr/lib/habanalabs

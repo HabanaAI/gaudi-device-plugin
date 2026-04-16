@@ -22,6 +22,6 @@ VERSION ?= 1.15.0
 MINOR_VERSION ?= 479
 DIST ?= ubuntu22.04
 
-GOLANG_VERSION ?= 1.25.5
+GOLANG_VERSION ?= 1.25.8
 
 GIT_COMMIT ?= $(shell git describe --match="" --dirty --long --always --abbrev=40 2> /dev/null || echo "")

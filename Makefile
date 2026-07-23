@@ -33,13 +33,12 @@ UPDATE_TYPE ?= "patch"
 .PHONY: build push build/bin test
 
 GCFLAGS ?= all=-spectre=all -N -l
-ASMFLAGS ?= all=-spectre=all
 LDFLAGS ?= all=-s -w
 TARGETARCH ?= amd64
 TARGETOS ?= linux
 
 build/bin:
-	CGO_ENABLED=1 GOOS=$(TARGETOS) GOARCH=$(TARGETARCH) go build -trimpath -mod=readonly -gcflags="$(GCFLAGS)" -asmflags="$(ASMFLAGS)" -ldflags="$(LDFLAGS)" -a -o bin/habanalabs-device-plugin ./
+	CGO_ENABLED=1 GOOS=$(TARGETOS) GOARCH=$(TARGETARCH) go build -trimpath -mod=readonly -gcflags="$(GCFLAGS)" -ldflags="$(LDFLAGS)" -a -o bin/habanalabs-device-plugin ./
 
 test:
 	CGO_ENABLED=1 GOOS=$(TARGETOS) GOARCH=$(TARGETARCH) go test -v -count=1 -cover ./...

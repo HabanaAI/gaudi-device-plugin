@@ -16,7 +16,7 @@
 ARG BASE_IMAGE=""
 FROM ${BASE_IMAGE} AS base_image
 FROM ubuntu:24.04 as ubuntu
-FROM golang:1.25.8 AS golang
+FROM golang:1.26.4 AS golang
 
 FROM golang AS workspace
 ARG HTTP_PROXY=""
@@ -64,7 +64,6 @@ RUN go mod tidy
 ENV GO111MODULE=on
 ENV CGOFLAGS="-trimpath -mod=readonly -buildmode=pie"
 ENV GCFLAGS="all=-spectre=all -N -l"
-ENV ASMFLAGS="all=-spectre=all"
 ENV LDFLAGS="all=-linkmode=external -s -w"
 
 # Run tests
@@ -72,7 +71,7 @@ RUN CGO_ENABLED=1 GOOS=$(TARGETOS) GOARCH=$(TARGETARCH) go test -v -count=1 -cov
 
 # Build binary
 RUN CGO_ENABLED=1 GOOS=${TARGETOS:-linux} GOARCH=${TARGETARCH} GO111MODULE=${GO111MODULE} \
-    go build $CGOFLAGS --gcflags="$GCFLAGS" --asmflags="$ASMFLAGS" --ldflags="$LDFLAGS" -a -o bin/habanalabs-device-plugin ./
+    go build $CGOFLAGS --gcflags="$GCFLAGS" --ldflags="$LDFLAGS" -a -o bin/habanalabs-device-plugin ./
 
 # Verify binary build specs with checksec
 ENV CHECKSEC_REF="Full RELRO,No Canary found,NX enabled,PIE enabled,No RPATH,No RUNPATH,No Symbols,Yes,2,2"

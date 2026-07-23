@@ -51,7 +51,7 @@ spec:
     spec:
       priorityClassName: "system-node-critical"
       containers:
-      - image: docker.io/intel/gaudi-device-plugin:1.24.0-1007
+      - image: docker.io/intel/gaudi-device-plugin:1.24.1-482
         name: habanalabs-device-plugin-ctr
         command: ["habanalabs-device-plugin"]
         args: ["--cdi=true"]

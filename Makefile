@@ -44,18 +44,25 @@ test:
 	CGO_ENABLED=1 GOOS=$(TARGETOS) GOARCH=$(TARGETARCH) go test -v -count=1 -cover ./...
 
 ## build: build docker image
-build:
+build-%:
+	$(eval SUFFIX=$(word 1,$(subst production,,$*)))
 	$(DOCKER) build \
-	-t $(IMAGE) \
+	--tag $(IMAGE)${SUFFIX} \
 	--build-arg BASE_IMAGE=$(BASE_IMAGE) \
 	--build-arg VERSION="$(VERSION)" \
 	--build-arg GOLANG_VERSION="$(GOLANG_VERSION)" \
 	--build-arg BUILD_DATE=`date -u +"%Y-%m-%dT%H:%M:%SZ"` \
+	--target $* \
 	.
 
+build: build-production build-ubi9
+
 ## push: push the image to the registry
-push:
-	$(DOCKER) image push $(IMAGE)
+push-%:
+	$(eval SUFFIX=$(word 1,$(subst production,,$*)))
+	$(DOCKER) image push $(IMAGE)${SUFFIX}
+
+push: push-production push-ubi9
 
 # upgrade
 .PHONY: update

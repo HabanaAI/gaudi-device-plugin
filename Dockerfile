@@ -16,7 +16,7 @@
 ARG BASE_IMAGE=""
 FROM ${BASE_IMAGE} AS base_image
 FROM ubuntu:24.04 as ubuntu
-FROM golang:1.26.7 AS golang
+FROM golang:1.27.4 AS golang
 FROM registry.access.redhat.com/ubi9/ubi:latest AS ubi9-base
 
 FROM golang AS workspace
